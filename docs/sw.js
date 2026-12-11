@@ -1,4 +1,4 @@
-const CACHE_NAME = "man-tldr-v1";
+const CACHE_NAME = "man-tldr-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
