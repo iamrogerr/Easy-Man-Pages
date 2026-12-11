@@ -1,0 +1,10 @@
+{
+  "totalEntries": 10534,
+  "bothCount": 102,
+  "tldrOnlyCount": 7450,
+  "manOnlyCount": 2982,
+  "shards": 64,
+  "indexBytes": 922879,
+  "chunksBytes": 22331161,
+  "manRelease": "Linux man-pages 6.19"
+}

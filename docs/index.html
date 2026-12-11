@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+      const savedLang = localStorage.getItem("ui-lang");
+      if (savedLang === "pt-BR" || savedLang === "en") {
+        document.documentElement.lang = savedLang;
+      }
+    } catch {}
+  </script>
+  <title>man+tldr — Command Manual</title>
+  <meta name="description" content="Fast command manual lookup combining tldr pages and Linux man-pages.">
+  <meta name="theme-color" content="#0b0f17">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden" data-i18n="skipLink">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#/" class="brand" id="brand-link">
+        <span class="brand-badge" aria-hidden="true">$_</span>
+        <span class="brand-name">man<span class="brand-plus">+</span>tldr</span>
+      </a>
+
+      <div class="header-actions">
+        <span class="dataset-pill" id="dataset-stats" aria-live="polite">Loading index...</span>
+        <button type="button" id="offline-btn" class="offline-btn" hidden data-i18n="offlineDownload">Offline</button>
+        <label for="lang-select" class="visually-hidden" data-i18n="langLabel">Interface language</label>
+        <select id="lang-select" class="lang-select" aria-label="Interface language">
+          <option value="en">EN</option>
+          <option value="pt-BR">PT-BR</option>
+        </select>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light or dark theme" data-i18n-aria="themeToggleAria">
+          <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="visually-hidden theme-label-light" data-i18n="switchToDark">Switch to dark theme</span>
+          <span class="visually-hidden theme-label-dark" data-i18n="switchToLight">Switch to light theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-container">
+    <section class="hero" id="hero-section">
+      <h1 class="hero-title" id="page-title" tabindex="-1" data-i18n="heroTitle">Command Manual</h1>
+      <p class="hero-subtitle" id="hero-subtitle">Practical <strong>tldr</strong> examples, syntax, and full <strong>man page</strong> documentation in one place.</p>
+
+      <search class="search-wrapper">
+        <label for="cmd-search" class="visually-hidden" data-i18n="searchLabel">Search command</label>
+        <div class="search-box">
+          <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="cmd-search"
+            type="search"
+            class="search-input"
+            placeholder="Search a command (e.g. ls, grep, getent, open, tar, curl)..."
+            data-i18n-placeholder="searchPlaceholder"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="search-suggestions"
+            aria-activedescendant=""
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+          >
+          <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+        </div>
+
+        <ul
+          id="search-suggestions"
+          class="suggestions-list"
+          role="listbox"
+          aria-label="Command suggestions"
+          data-i18n-aria="suggestionsAria"
+          hidden
+        ></ul>
+      </search>
+
+      <div class="quick-picks" id="quick-picks" aria-label="Popular commands" data-i18n-aria="popularAria">
+        <span class="quick-label" data-i18n="popularLabel">Popular:</span>
+        <button type="button" class="quick-chip" data-cmd="ls">ls</button>
+        <button type="button" class="quick-chip" data-cmd="grep">grep</button>
+        <button type="button" class="quick-chip" data-cmd="getent">getent</button>
+        <button type="button" class="quick-chip" data-cmd="iconv">iconv</button>
+        <button type="button" class="quick-chip" data-cmd="tar">tar</button>
+        <button type="button" class="quick-chip" data-cmd="chmod">chmod</button>
+        <button type="button" class="quick-chip" data-cmd="open">open</button>
+        <button type="button" class="quick-chip" data-cmd="curl">curl</button>
+      </div>
+    </section>
+
+    <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <article id="command-view" class="command-view" hidden>
+      <header class="cmd-header">
+        <div class="cmd-title-row">
+          <h2 class="cmd-name" id="cmd-title"></h2>
+          <div class="cmd-badges" id="cmd-badges"></div>
+        </div>
+        <p class="cmd-summary" id="cmd-summary" lang="en"></p>
+      </header>
+
+      <!-- Section 1: TLDR -->
+      <section class="doc-section" aria-labelledby="sec-tldr-heading" id="sec-tldr">
+        <div class="section-header">
+          <h3 id="sec-tldr-heading" class="section-title">
+            <span class="section-num">01</span>
+            <span data-i18n="secTldrTitle">TLDR — Quick Examples</span>
+          </h3>
+          <div class="platform-tabs" id="tldr-platforms" role="tablist" aria-label="Platform" data-i18n-aria="platformAria"></div>
+        </div>
+        <div id="tldr-content" class="section-body" lang="en"></div>
+      </section>
+
+      <!-- Section 2: Synopsis (Syntax) -->
+      <section class="doc-section" aria-labelledby="sec-synopsis-heading" id="sec-synopsis">
+        <div class="section-header">
+          <h3 id="sec-synopsis-heading" class="section-title">
+            <span class="section-num">02</span>
+            <span data-i18n="secSynopsisTitle">Synopsis (Syntax)</span>
+          </h3>
+          <div class="man-section-tabs" id="man-sections-tabs" role="tablist" aria-label="Manual section" data-i18n-aria="manSectionAria"></div>
+        </div>
+        <div id="synopsis-content" class="section-body" lang="en"></div>
+      </section>
+
+      <!-- Section 3: Full Description (Man Page) -->
+      <section class="doc-section" aria-labelledby="sec-man-heading" id="sec-man">
+        <div class="section-header">
+          <h3 id="sec-man-heading" class="section-title">
+            <span class="section-num">03</span>
+            <span data-i18n="secManTitle">Full Description (Man Page)</span>
+          </h3>
+        </div>
+        <div id="man-content" class="section-body" lang="en"></div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p id="footer-text">
+      Combined database: <strong>tldr-pages</strong> + <strong>Linux man-pages 6.19</strong>.
+      Static web app optimized for GitHub Pages.
+    </p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
