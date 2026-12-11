@@ -1,4 +1,4 @@
-const CACHE_NAME = "man-tldr-v2";
+const CACHE_NAME = "man-tldr-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -44,7 +44,30 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static assets and data chunks, caching new chunks on demand
+  // Network-first for app shell (HTML/CSS/JS) so updates arrive immediately,
+  // cache-first for static data chunks and icons.
+  const isAppShell =
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".webmanifest");
+
+  if (isAppShell) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
